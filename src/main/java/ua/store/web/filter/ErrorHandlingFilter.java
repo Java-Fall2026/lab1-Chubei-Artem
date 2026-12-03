@@ -20,7 +20,7 @@ import ua.store.web.error.ApiError;
 
 /**
  * Central exception-to-HTTP-response filter converting all thrown exceptions
- * into standardized ApiError JSON responses.
+ * and errors into standardized ApiError JSON responses.
  */
 public class ErrorHandlingFilter implements Filter {
 
@@ -58,16 +58,8 @@ public class ErrorHandlingFilter implements Filter {
                     path
             );
             jsonSupport.write(resp, 409, error);
-        } catch (IllegalArgumentException e) {
-            ApiError error = ApiError.of(
-                    400,
-                    "Bad Request",
-                    "Некоректні вхідні дані запиту",
-                    path
-            );
-            jsonSupport.write(resp, 400, error);
-        } catch (Exception e) {
-            log.error("Unhandled server error while processing {} {}", req.getMethod(), path, e);
+        } catch (Throwable t) {
+            log.error("Unhandled server error while processing {} {}", req.getMethod(), path, t);
             ApiError error = ApiError.of(
                     500,
                     "Internal Server Error",

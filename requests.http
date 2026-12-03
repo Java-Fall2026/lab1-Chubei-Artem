@@ -1,0 +1,140 @@
+@baseUrl = http://localhost:8080
+
+### 1. GET all products (200 OK)
+GET {{baseUrl}}/api/products
+
+### 2. GET products with filtering, sorting, and pagination (200 OK)
+GET {{baseUrl}}/api/products?title=Keyboard&minPrice=1000&maxPrice=5000&sort=price&order=DESC&limit=5&offset=0
+
+### 3. GET products aggregation statistics (200 OK)
+GET {{baseUrl}}/api/products/stats
+
+### 4. GET product by identity (200 OK)
+GET {{baseUrl}}/api/products/SKU-101
+
+### 5. POST create new product with Cyrillic title (201 Created + Location)
+POST {{baseUrl}}/api/products
+Content-Type: application/json; charset=UTF-8
+
+{
+  "sku": "SKU-501",
+  "title": "Ігрова миша з підсвіткою",
+  "price": 1850.0
+}
+
+### 6. PUT update existing product (200 OK)
+PUT {{baseUrl}}/api/products/SKU-501
+Content-Type: application/json
+
+{
+  "sku": "SKU-501",
+  "title": "Ігрова миша Pro",
+  "price": 2100.0
+}
+
+### 7. DELETE product by identity (204 No Content)
+DELETE {{baseUrl}}/api/products/SKU-501
+
+### 8. GET all orders with filter and sort (200 OK)
+GET {{baseUrl}}/api/orders?status=PAID&sort=totalAmount&order=DESC
+
+### 9. GET orders aggregation statistics (200 OK)
+GET {{baseUrl}}/api/orders/stats
+
+### 10. POST create new order (201 Created + Location)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "orderId": "ORD-501",
+  "customer": {
+    "email": "client@store.ua",
+    "name": "Олена Коваленко",
+    "phone": "+380671234567"
+  },
+  "orderDate": "2026-11-10",
+  "status": "PAID",
+  "totalAmount": 3200.0
+}
+
+### 10b. GET order by identity (200 OK)
+GET {{baseUrl}}/api/orders/ORD-001
+
+### 10c. PUT update existing order (200 OK)
+PUT {{baseUrl}}/api/orders/ORD-501
+Content-Type: application/json
+
+{
+  "orderId": "ORD-501",
+  "customer": {
+    "email": "client@store.ua",
+    "name": "Олена Коваленко",
+    "phone": "+380671234567"
+  },
+  "orderDate": "2026-11-10",
+  "status": "SHIPPED",
+  "totalAmount": 3200.0
+}
+
+### 10d. DELETE order by identity (204 No Content)
+DELETE {{baseUrl}}/api/orders/ORD-501
+
+### 11. ERROR 400: Validation failure with multiple violations (including custom cross-field rule)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "orderId": "BAD",
+  "customer": {
+    "email": "invalid-email",
+    "name": "Test",
+    "phone": "+380501112233"
+  },
+  "orderDate": "2026-11-10",
+  "status": "PAID",
+  "totalAmount": 0.0
+}
+
+### 12. ERROR 400: Malformed JSON syntax
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{ "sku": "SKU-777", "title": "Broken JSON"
+
+### 13. ERROR 400: Invalid query parameter (sort / order / limit)
+GET {{baseUrl}}/api/products?sort=unknown&order=SIDEWAYS
+
+### 14. ERROR 400: Identity mismatch in PUT body vs path
+PUT {{baseUrl}}/api/products/SKU-101
+Content-Type: application/json
+
+{
+  "sku": "SKU-999",
+  "title": "Mismatched SKU",
+  "price": 1000.0
+}
+
+### 15. ERROR 404: Entity not found
+GET {{baseUrl}}/api/products/SKU-9999
+
+### 16. ERROR 404: Unknown route
+GET {{baseUrl}}/api/unknown
+
+### 17. ERROR 405: Unsupported HTTP method on collection
+DELETE {{baseUrl}}/api/products
+
+### 18. ERROR 409: Duplicate identity on POST
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "SKU-101",
+  "title": "Duplicate Product",
+  "price": 2500.0
+}
+
+### 19. ERROR 415: Unsupported Content-Type
+POST {{baseUrl}}/api/products
+Content-Type: text/plain
+
+sku=SKU-888&title=PlainText&price=100
